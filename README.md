@@ -75,8 +75,11 @@ state with the OSC 7501 terminal sequence, such as kiro-cli.
 | `wtm list` | List registered repos |
 | `wtm add NAME PATH [--agent AGENT] [--command CMD] [--editor EDITOR] [--worktree-root DIR]` | Register a repo, or update it if the name exists |
 | `wtm remove NAME` | Unregister a repo (nothing is deleted on disk) |
+| `wtm new BRANCH [--repo NAME_OR_PATH] [--base REF]` | Create a worktree for `BRANCH` with the same rules as `n`, and print only its path. If the branch already has a worktree, print that path. Without `--repo`, use the repo of the current folder |
 
-`PATH` must be a git repository.
+`PATH` must be a git repository. `--base` is the start point when `new` creates the branch, for example `origin/main`. The repo for `new` does not have to be registered: an unregistered repo puts its worktrees in `<path>-wt`.
+
+Run the tests with `uv run --with pytest pytest`.
 
 ## Configuration
 
