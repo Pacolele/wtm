@@ -82,10 +82,18 @@ def resolve_repo(config: Config, wanted: str, cwd: Path) -> Repo:
 def cmd_new(config: Config, args: argparse.Namespace) -> int:
     """Create a worktree like the picker's ``n`` key and print only its path.
 
-    For a branch that already has a worktree, prints that worktree's path and changes nothing.
+    For a branch that already has a worktree, prints that worktree's path and changes nothing. With
+    ``--detach`` the name is only the folder's, and the worktree has a detached HEAD at ``--base``.
     """
     try:
         repo = resolve_repo(config, args.repo, Path.cwd())
+        if args.detach:
+            dest = git.default_worktree_dir(repo.resolved_worktree_root, args.branch)
+            known = any(wt.path.resolve() == dest.resolve() for wt in git.list_worktrees(repo.path, with_status=False))
+            if not known:
+                git.add_detached_worktree(repo.path, dest, args.base)
+            print(dest)
+            return 0
         existing = next(
             (wt for wt in git.list_worktrees(repo.path, with_status=False) if wt.branch == args.branch), None
         )
@@ -122,6 +130,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_new.add_argument("branch", help="Branch to check out, track from origin, or create")
     p_new.add_argument("--repo", default="", help="Registered repo name or path (default: the current repo)")
     p_new.add_argument("--base", default="", help="Start point for a new branch (default: HEAD of the main worktree)")
+    p_new.add_argument("--detach", action="store_true", help="No branch: name the folder, and detach HEAD at --base")
 
     return parser
 

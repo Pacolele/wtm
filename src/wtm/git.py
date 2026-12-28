@@ -153,6 +153,14 @@ def add_worktree(repo: Path, dest: Path, branch: str, base: str = "") -> str:
     return f"created new branch {branch}" + (f" from {base}" if base else "")
 
 
+def add_detached_worktree(repo: Path, dest: Path, base: str = "") -> None:
+    """Create a worktree at ``dest`` with a detached HEAD at ``base`` (default: HEAD of the main worktree)."""
+    if dest.exists():
+        raise GitError(f"{dest} already exists")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    _git(repo, "worktree", "add", "--detach", str(dest), base or "HEAD")
+
+
 def remove_worktree(repo: Path, wt: Worktree, force: bool = False) -> None:
     if wt.is_main:
         raise GitError("cannot remove the main worktree")

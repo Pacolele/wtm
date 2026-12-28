@@ -97,3 +97,18 @@ def test_unknown_repo_name_fails(repo, capsys):
 
     assert (code, out) == (1, "")
     assert "no repo named 'nope'" in err
+
+
+def test_detach_makes_a_worktree_without_a_branch(repo, capsys):
+    git(repo, "branch", "old")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "second")
+
+    code, out, err = run_new(capsys, "look-1", "--detach", "--base", "old")
+
+    path = Path(out.strip())
+    assert (code, err, path) == (0, "", repo.parent / "proj-wt" / "look-1")
+    assert git(path, "rev-parse", "HEAD") == git(repo, "rev-parse", "old")
+    assert git(path, "branch", "--show-current") == ""
+    assert "look-1" not in git(repo, "branch", "--list")
+    _, again, _ = run_new(capsys, "look-1", "--detach")
+    assert again == out, "an existing detached worktree is reused"
